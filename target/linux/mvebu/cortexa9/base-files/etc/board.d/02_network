@@ -43,6 +43,9 @@ mvebu_setup_interfaces()
 	iij,sa-w2)
 		ucidef_set_interfaces_lan_wan "ge1_0 ge1_1 ge1_2 ge1_3" "ge0"
 		;;
+	netgear,gs110emx)
+		ucidef_set_interface_lan "lan1 lan2 lan3 lan4 lan5 lan6 lan7 lan8 lan9 lan10"
+		;;
 	iptime,nas1dual)
 		ucidef_set_interface_lan "eth0 eth1" "dhcp"
 		;;

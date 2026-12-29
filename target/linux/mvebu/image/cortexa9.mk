@@ -18,6 +18,18 @@ define Build/fortigate-header
   mv $@.new $@
 endef
 
+define Build/netgear-plus-hdr
+	$(STAGING_DIR_HOST)/bin/python3 -c ' \
+		import struct, sys; \
+		data = open(sys.argv[1], "rb").read(); \
+		hdr = struct.pack(">32x16s4xI8s", \
+			sys.argv[2].encode("ascii"), \
+			len(data) + 64, \
+			sys.argv[3].encode("ascii")); \
+		open(sys.argv[1], "wb").write(hdr + data) \
+	' $@ "$(firstword $(1))" "$(word 2,$(1))"
+endef
+
 define Build/seil-header
   ( \
     data_size_crc="$$(gzip -c $@ | tail -c8 | \
@@ -398,6 +410,24 @@ define Device/marvell_axp-gp
   SUPPORTED_DEVICES += armada-xp-gp
 endef
 TARGET_DEVICES += marvell_axp-gp
+
+define Device/netgear_gs110emx
+  DEVICE_VENDOR := Netgear
+  DEVICE_MODEL := GS110EMX
+  SOC := armada-380
+  DEVICE_DTS := armada-380-netgear-gs110emx
+  DEVICE_DTS_CONFIG := config@0
+  DEVICE_PACKAGES := kmod-dsa-mv88e6xxx
+  NETGEAR_FW_VER := 1.0.2.8
+  KERNEL := kernel-bin | fit none $$(KDIR)/image-$$(DEVICE_DTS).dtb | \
+    netgear-plus-hdr $$(DEVICE_MODEL) $$(NETGEAR_FW_VER)
+  KERNEL_INITRAMFS := kernel-bin | fit none $$(KDIR)/image-$$(DEVICE_DTS).dtb
+  IMAGE_SIZE := 9216k
+  IMAGES := sysupgrade.bin
+  IMAGE/sysupgrade.bin := append-kernel | pad-to 64k | \
+    append-rootfs | pad-rootfs | check-size | append-metadata
+endef
+TARGET_DEVICES += netgear_gs110emx
 
 define Device/netgear_readynas-102
   $(Device/NAND-128K)
